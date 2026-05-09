@@ -1,0 +1,95 @@
+# ESP32 IoT HUB — Dashboard Walkthrough
+
+## What Was Built
+
+A React (Vite) dashboard at `hub-dashboard/` inside the existing `d:\Hackathon\Emergency\Emergency` project.
+
+---
+
+## Files Created / Modified
+
+### New: `hub-dashboard/` React App
+
+| File | Purpose |
+|---|---|
+| `src/App.jsx` | Root: all state, 1.5s polling, Ollama calls, simulation fallback |
+| `src/App.css` | Old Google UI aesthetic — white, 1px borders, no shadows |
+| `src/components/Header.jsx` | Title + connection dot + Ollama badge + Pause/AI toggles |
+| `src/components/LiveMessage.jsx` | Large message box — red (FALL), yellow (SPIKE), white (normal) |
+| `src/components/SensorCards.jsx` | 4 bordered cards: Temp, Humidity, Raw text, AI status |
+| `src/components/SensorGraph.jsx` | Recharts dual line charts: Temp & Humidity over time |
+| `src/components/EventLog.jsx` | Monospace scrollable log, clickable entries, auto-scroll toggle |
+| `src/components/OllamaPanel.jsx` | AI summaries, anomaly list, Refresh + Enable/Disable AI |
+| `src/utils/ollama.js` | `analyzeWithOllama()`, `generateSummary()`, `checkOllamaStatus()` |
+| `index.html` | Updated title, meta description, emoji favicon |
+| `.env` | `VITE_API_BASE_URL` + `VITE_OLLAMA_MODEL` config |
+
+### Modified: `app.py`
+
+Added three new Flask endpoints the React app polls:
+
+- **`GET /latest-message`** — simulated ESP32 message with wandering temp/humidity, FALL, and SPIKE events
+- **`GET /sensor-data`** — current temperature, humidity, and history array for graphs
+- **`GET /logs`** — last 50 raw message entries with timestamps
+
+---
+
+## Verification Results
+
+```
+✔ built in 159ms     ← production build: zero errors
+VITE v8.0.11 ready   ← dev server running on http://localhost:5173
+```
+
+---
+
+## Running the Dashboard
+
+### Step 1 — Start Flask backend
+```powershell
+cd d:\Hackathon\Emergency\Emergency
+.venv\Scripts\activate
+python app.py
+# → http://localhost:5000
+```
+
+### Step 2 — Start React dev server
+```powershell
+cd d:\Hackathon\Emergency\Emergency\hub-dashboard
+npm run dev
+# → http://localhost:5173
+```
+
+Open `http://localhost:5173` in your browser.
+
+---
+
+## Dashboard Behaviour
+
+| Situation | What happens |
+|---|---|
+| Flask running | Polls real `/latest-message` endpoint every 1.5s |
+| Flask offline | Falls back to built-in ESP32 simulator automatically |
+| Ollama `gemma3:12b` running | AI interprets each message; summaries panel fills |
+| Ollama offline | "OLLAMA OFFLINE" badge shown; AI fields hidden gracefully |
+| FALL DETECTED | Live Message box turns **red** |
+| AZ SPIKE | Live Message box turns **yellow** |
+| Normal T/H message | Live Message box stays **white** |
+
+---
+
+## Vercel Deployment
+
+```powershell
+cd hub-dashboard
+npm run build
+# Upload dist/ to Vercel or run: npx vercel --prod
+```
+
+Set these **Vercel Environment Variables**:
+```
+VITE_API_BASE_URL  = https://your-flask-api.domain.com
+VITE_OLLAMA_MODEL  = gemma3:12b
+```
+
+> **Note:** Ollama AI runs **fully locally** — it is always called from the user's browser directly to `http://localhost:11434`. No cloud AI is used.

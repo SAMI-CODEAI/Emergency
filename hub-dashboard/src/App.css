@@ -1,0 +1,395 @@
+/* =============================================
+   ESP32 IoT HUB — Old Google UI Aesthetic
+   Clean, minimal, functional
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f1f3f4;
+  color: #222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ---- Root App ---- */
+.app {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 12px 24px;
+}
+
+/* =============================================
+   HEADER
+   ============================================= */
+.hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 10px;
+  border-bottom: 2px solid #dadce0;
+  margin-bottom: 14px;
+}
+
+.hub-title {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+  color: #1a73e8;
+}
+
+.hub-title-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hub-status-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #555;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-green { background: #34a853; }
+.dot-red   { background: #ea4335; }
+
+.status-label { font-size: 11px; }
+
+.ollama-badge {
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 7px;
+  border: 1px solid;
+  letter-spacing: 0.04em;
+}
+.ollama-on  { border-color: #34a853; color: #34a853; }
+.ollama-off { border-color: #ea4335; color: #ea4335; }
+
+.hub-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.model-label {
+  font-size: 11px;
+  color: #666;
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+.ctrl-btn {
+  background: #fff;
+  border: 1px solid #dadce0;
+  color: #444;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ctrl-btn:hover { background: #f8f8f8; border-color: #aaa; }
+.ctrl-btn.btn-active { background: #e8f0fe; border-color: #1a73e8; color: #1a73e8; }
+.ctrl-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ctrl-btn.small { padding: 2px 7px; font-size: 10px; }
+
+/* =============================================
+   DASHBOARD GRID
+   ============================================= */
+.dashboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* =============================================
+   PANELS (shared)
+   ============================================= */
+.panel {
+  background: #fff;
+  border: 1px solid #dadce0;
+  padding: 12px 14px;
+}
+
+.panel-title {
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 6px;
+}
+
+/* =============================================
+   LIVE MESSAGE PANEL
+   ============================================= */
+.live-message-box {
+  border: 1px solid #ccc;
+  padding: 18px 20px;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.02em;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s;
+}
+
+.ai-interpretation {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #444;
+  border-left: 3px solid #1a73e8;
+  padding: 4px 8px;
+  background: #f8f9fa;
+}
+
+.ai-label {
+  font-weight: bold;
+  color: #1a73e8;
+}
+
+/* =============================================
+   SENSOR CARDS
+   ============================================= */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.sensor-card {
+  border: 1px solid #dadce0;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.sensor-card .card-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.card-number {
+  font-size: 24px;
+  font-weight: bold;
+  color: #222;
+}
+
+.card-unit {
+  font-size: 13px;
+  color: #666;
+  margin-left: 2px;
+}
+
+.card-value {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+  margin-top: 4px;
+}
+
+/* =============================================
+   GRAPH PANEL
+   ============================================= */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.mini-chart {
+  border: 1px solid #ebebeb;
+  padding: 8px 4px 4px;
+}
+
+.chart-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #888;
+  margin-bottom: 4px;
+  padding-left: 4px;
+}
+
+/* =============================================
+   EVENT LOG
+   ============================================= */
+.log-container {
+  height: 240px;
+  overflow-y: auto;
+  border: 1px solid #dadce0;
+  background: #fafafa;
+  padding: 6px 8px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+}
+
+.log-entry {
+  padding: 2px 0;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  line-height: 1.4;
+  color: #222;
+}
+.log-entry:hover { background: #f0f0f0; }
+.log-entry.log-fall   { background: #ffd6d6; }
+.log-entry.log-spike  { background: #fff8cc; }
+.log-entry.log-selected { outline: 1px solid #1a73e8; }
+
+.log-ts     { color: #888; }
+.log-prefix { color: #555; font-weight: bold; }
+.log-text   { color: #222; }
+
+.log-ai {
+  margin-left: 16px;
+  margin-top: 2px;
+  font-style: italic;
+  color: #1a73e8;
+  font-size: 10px;
+}
+
+/* =============================================
+   OLLAMA PANEL
+   ============================================= */
+.ollama-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.ollama-section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #888;
+  margin: 6px 0 4px;
+}
+
+.ollama-insights {
+  border: 1px solid #ebebeb;
+  padding: 6px 8px;
+  background: #fafafa;
+  font-size: 12px;
+}
+
+.insight-item {
+  padding: 3px 0;
+  border-bottom: 1px dotted #ebebeb;
+  color: #333;
+}
+.insight-item:last-child { border-bottom: none; }
+.insight-item.anomaly { color: #c00; }
+
+.model-tag {
+  font-size: 10px;
+  background: #e8f0fe;
+  color: #1a73e8;
+  border: 1px solid #adc6ff;
+  padding: 1px 6px;
+  margin-left: auto;
+}
+
+.ollama-off-notice {
+  color: #999;
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* =============================================
+   BOTTOM ROW (Log + Ollama side by side)
+   ============================================= */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+.hub-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #aaa;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #dadce0;
+}
+
+/* =============================================
+   PLACEHOLDER
+   ============================================= */
+.placeholder {
+  color: #bbb;
+  font-style: italic;
+  font-size: 12px;
+}
+
+/* =============================================
+   RESPONSIVE — Mobile
+   ============================================= */
+@media (max-width: 720px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+  .bottom-row {
+    grid-template-columns: 1fr;
+  }
+  .hub-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .live-message-box {
+    font-size: 16px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

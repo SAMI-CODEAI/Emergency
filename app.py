@@ -11,6 +11,7 @@ import tempfile
 import random
 import time
 from datetime import datetime
+# pyrefly: ignore [missing-import]
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from flask_cors import CORS
 
@@ -40,6 +41,25 @@ MOCK_ESP32 = True  # Set to True for simulator
 # In a real app, this would be a database.
 emergency_messages = []
 
+# ===================== ESP32 IOT HUB GLOBALS =====================
+# Simulated ESP32 mesh messages for the IoT Hub dashboard
+_SIM_MESSAGES = [
+    "T:{temp:.1f} H:{hum}",
+    "T:{temp:.1f} H:{hum}",
+    "T:{temp:.1f} H:{hum}",
+    "FALL DETECTED",
+    "T:{temp:.1f} H:{hum}",
+    "AZ SPIKE / ISSUE DETECTED",
+    "T:{temp:.1f} H:{hum}",
+    "Node 3: T:{temp:.1f} H:{hum}",
+    "T:{temp:.1f} H:{hum}",
+    "AZ SPIKE / ISSUE DETECTED",
+]
+_sim_index = 0
+_esp32_logs = []  # list of {ts, text}
+_last_temp = 28.5
+_last_hum = 60
+
 # ===================== STATIC FILES =====================
 @app.route('/')
 def index():
@@ -52,6 +72,61 @@ def dashboard_css():
 @app.route('/dashboard.js')
 def dashboard_js():
     return send_file('dashboard.js')
+
+
+# ===================== ESP32 IOT HUB ENDPOINTS =====================
+def _next_sim_message():
+    """Generate the next simulated ESP32 message with wandering temp/humidity."""
+    global _sim_index, _last_temp, _last_hum
+    template = _SIM_MESSAGES[_sim_index % len(_SIM_MESSAGES)]
+    _sim_index += 1
+    _last_temp = round(_last_temp + random.uniform(-0.5, 0.5), 1)
+    _last_temp = max(20.0, min(_last_temp, 40.0))
+    _last_hum = max(30, min(99, _last_hum + random.randint(-2, 2)))
+    return template.format(temp=_last_temp, hum=_last_hum)
+
+
+@app.route('/latest-message', methods=['GET'])
+def latest_message():
+    """Return the latest ESP32 raw message for the IoT Hub dashboard."""
+    global _esp32_logs
+    msg = _next_sim_message()
+    entry = {
+        "ts": datetime.now().strftime("%H:%M:%S"),
+        "timestamp": datetime.now().isoformat(),
+        "text": msg,
+        "message": msg,
+    }
+    _esp32_logs.append(entry)
+    if len(_esp32_logs) > 200:
+        _esp32_logs = _esp32_logs[-200:]
+    return jsonify(entry)
+
+
+@app.route('/sensor-data', methods=['GET'])
+def sensor_data():
+    """Return current temp/humidity and recent history for graphs."""
+    history = []
+    for e in _esp32_logs[-40:]:
+        t_match = __import__('re').search(r'T:(\d+\.\d+)', e['text'])
+        h_match = __import__('re').search(r'H:(\d+)', e['text'])
+        if t_match or h_match:
+            history.append({
+                "time": e["ts"],
+                "temp": float(t_match.group(1)) if t_match else None,
+                "hum": int(h_match.group(1)) if h_match else None,
+            })
+    return jsonify({
+        "temperature": _last_temp,
+        "humidity": _last_hum,
+        "history": history,
+    })
+
+
+@app.route('/logs', methods=['GET'])
+def get_esp32_logs():
+    """Return last 50 ESP32 log entries."""
+    return jsonify(_esp32_logs[-50:])
 
 
 
